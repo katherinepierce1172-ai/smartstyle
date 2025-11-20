@@ -48,17 +48,21 @@ export const getStyleConsultation = async (data: StyleConsultationData): Promise
         throw new Error("No response from AI");
     }
 
-    // Robust JSON parsing: find the first JSON object structure in the response
     const text = response.text;
-    // Match content between the first { and the last }
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    
-    if (!jsonMatch) {
-       // Fallback if strictly no JSON found, though with responseMimeType this is rare
-       throw new Error("Invalid response format");
+    let result: ConsultationResponse;
+
+    // Prioritize direct parsing as responseMimeType guarantees JSON most of the time
+    try {
+        result = JSON.parse(text) as ConsultationResponse;
+    } catch (e) {
+        // Fallback: try to extract JSON if the text contains markdown code blocks or conversational filler
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+           throw new Error("Invalid response format");
+        }
+        result = JSON.parse(jsonMatch[0]) as ConsultationResponse;
     }
 
-    const result = JSON.parse(jsonMatch[0]) as ConsultationResponse;
     return result;
 
   } catch (error) {

@@ -12,6 +12,7 @@ const AIStyleConsultant: React.FC = () => {
     concern: 'Frizz',
   });
   const [result, setResult] = useState<ConsultationResponse | null>(null);
+  const [bookingCode, setBookingCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -21,9 +22,14 @@ const AIStyleConsultant: React.FC = () => {
     try {
       const consultation = await getStyleConsultation(formData);
       setResult(consultation);
+      setBookingCode(`AI-${Math.floor(1000 + Math.random() * 9000)}`);
       setStep('result');
-    } catch (err: any) {
-      setError(err.message || "Something went wrong.");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("An unexpected error occurred. Please try again.");
+      }
       setStep('form');
     }
   };
@@ -196,7 +202,7 @@ const AIStyleConsultant: React.FC = () => {
                          <div className="h-10 w-px bg-gray-200"></div>
                          <div className="flex flex-col">
                              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Book Code</span>
-                             <span className="font-mono font-bold text-slate-600 text-lg">AI-{Math.floor(Math.random() * 1000)}</span>
+                             <span className="font-mono font-bold text-slate-600 text-lg">{bookingCode}</span>
                          </div>
                     </div>
 
