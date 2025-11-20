@@ -48,15 +48,17 @@ export const getStyleConsultation = async (data: StyleConsultationData): Promise
         throw new Error("No response from AI");
     }
 
-    // Robust JSON parsing: remove markdown code blocks if present
-    let cleanText = response.text.trim();
-    if (cleanText.startsWith('```json')) {
-        cleanText = cleanText.replace(/^```json\s*/, "").replace(/\s*```$/, "");
-    } else if (cleanText.startsWith('```')) {
-        cleanText = cleanText.replace(/^```\s*/, "").replace(/\s*```$/, "");
+    // Robust JSON parsing: find the first JSON object structure in the response
+    const text = response.text;
+    // Match content between the first { and the last }
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    
+    if (!jsonMatch) {
+       // Fallback if strictly no JSON found, though with responseMimeType this is rare
+       throw new Error("Invalid response format");
     }
 
-    const result = JSON.parse(cleanText) as ConsultationResponse;
+    const result = JSON.parse(jsonMatch[0]) as ConsultationResponse;
     return result;
 
   } catch (error) {

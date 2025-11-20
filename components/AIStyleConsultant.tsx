@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Loader2, CheckCircle2, ArrowRight, RefreshCw } from 'lucide-react';
+import { Sparkles, CheckCircle2, RefreshCw } from 'lucide-react';
 import { getStyleConsultation } from '../services/aiService';
 import { ConsultationResponse, StyleConsultationData } from '../types';
 
