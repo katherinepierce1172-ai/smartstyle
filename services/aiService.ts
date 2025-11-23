@@ -51,16 +51,24 @@ export const getStyleConsultation = async (data: StyleConsultationData): Promise
     const text = response.text;
     let result: ConsultationResponse;
 
-    // Prioritize direct parsing as responseMimeType guarantees JSON most of the time
     try {
+        // Attempt clean parse first
         result = JSON.parse(text) as ConsultationResponse;
     } catch (e) {
-        // Fallback: try to extract JSON if the text contains markdown code blocks or conversational filler
-        const jsonMatch = text.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) {
-           throw new Error("Invalid response format");
+        // Fallback: Locate the first JSON object in the string to ignore potential pre/post-text
+        const firstOpen = text.indexOf('{');
+        const lastClose = text.lastIndexOf('}');
+        
+        if (firstOpen !== -1 && lastClose !== -1 && lastClose > firstOpen) {
+            const jsonString = text.substring(firstOpen, lastClose + 1);
+            try {
+                result = JSON.parse(jsonString) as ConsultationResponse;
+            } catch (innerError) {
+                 throw new Error("Failed to parse AI response.");
+            }
+        } else {
+             throw new Error("Invalid response format received.");
         }
-        result = JSON.parse(jsonMatch[0]) as ConsultationResponse;
     }
 
     return result;
